@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGF: indicadores e consulta KNN (Isaac &amp; Isaque)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <p class="disciplina">UCSAL · Sistemas de Apoio à Decisão · Trabalho prático da U2</p>
+  <h1>Interface do SGF: curva ABC e consulta KNN</h1>
+  <dl class="ident">
+    
+    <div><dt>Integrantes</dt><dd>Isaac Nascimento, Isaque Correia</dd></div>
+    <div><dt>Planilha SGF</dt><dd><code>BASE_COMUM_SAD.xlsx</code>, aba <code>base tratada</code>, linhas 2 a 20 (arquivo da turma, sem alteração)</dd></div>
+    <div><dt>Registros considerados</dt><dd id="n-registros">...</dd></div>
+    <div><dt>Origem dos dados na tela</dt><dd>As 19 linhas foram copiadas para <code>data.js</code> (há também <code>base_sgf_copia.csv</code>). Os indicadores e o KNN são <strong>calculados agora, no navegador</strong>, a partir dessa cópia. Nada abaixo é número digitado à mão.</dd></div>
+  </dl>
+</header>
+
+<main>
+
+<section id="estatistica">
+  <h2>1. Indicadores da base</h2>
+  <p class="nota">Fonte de todos os indicadores: <code>BASE_COMUM_SAD.xlsx</code> › <code>base tratada</code>, colunas D (quantidade) e E (valor_unitario). n = <span class="n-base"></span> itens.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Tendência central</h3>
+      <p class="var">VLR_UNIT (R$ por unidade do item)</p>
+      <p class="valor" id="ind-mediana"></p>
+      <p class="sub">Mediana. A média é <span id="ind-media"></span>, puxada para cima por poucos itens caros.</p>
+    </div>
+    <div class="card">
+      <h3>Dispersão</h3>
+      <p class="var">VLR_UNIT (R$ por unidade do item)</p>
+      <p class="valor" id="ind-dp"></p>
+      <p class="sub">Desvio-padrão amostral (n−1). Coeficiente de variação: <span id="ind-cv"></span>.</p>
+    </div>
+    <div class="card">
+      <h3>Correlação de Pearson</h3>
+      <p class="var">QTD (unidades do item) × VLR_UNIT (R$), sem unidade</p>
+      <p class="valor" id="ind-pearson"></p>
+      <p class="sub" id="ind-pearson-txt"></p>
+    </div>
+  </div>
+
+  <details>
+    <summary>Ver os mesmos indicadores para QTD e a tabela completa da base</summary>
+    <p id="ind-qtd"></p>
+    <div class="tabela-wrap">
+      <table id="tabela-base">
+        <thead><tr><th>Linha xlsx</th><th>Código</th><th>Descrição</th><th>Un.</th><th>QTD</th><th>VLR_UNIT (R$)</th><th>Valor total (R$)</th><th>% acum.</th><th>Classe</th><th>Uso no KNN</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+
+  <h3>Conferência com a planilha</h3>
+  <table class="conf" id="conf-planilha">
+    <thead><tr><th>Valor</th><th>Na planilha</th><th>Calculado aqui</th><th>Confere?</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section id="knn">
+  <h2>2. Consulta KNN</h2>
+  <p class="nota">Configuração do experimento anterior (Relatório Técnico V1): atributos X = QTD e VLR_UNIT; y = CLASSE_ABC; padronização z-score (StandardScaler) ajustada só no treino; k = 3; distância euclidiana; divisão 70/30 com <code>random_state = 42</code> e estratificação pela classe. A classe <strong>não</strong> entra em X, nem o valor total, o % individual ou o % acumulado, porque a classe é obtida diretamente deles.</p>
+  <p class="aviso">O relatório V1 foi feito numa base de 30 itens que não acompanha esta entrega. Aqui o mesmo procedimento é <strong>recalculado em JavaScript sobre os 19 itens da BASE_COMUM_SAD</strong>, por isso a acurácia não é a do relatório (0,667 no teste e 0,770 na validação cruzada daquela base). A correspondência do cálculo foi conferida com o scikit-learn, veja o item 4.</p>
+
+  <div class="consulta">
+    <form id="form-knn" novalidate>
+      <fieldset>
+        <legend>Escolha um item da base ou digite valores</legend>
+        <label for="sel-item">Item da planilha</label>
+        <select id="sel-item"><option value="">digitar valores manualmente</option></select>
+
+        <div class="campos">
+          <div>
+            <label for="in-qtd">QTD (unidades)</label>
+            <input id="in-qtd" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 4">
+          </div>
+          <div>
+            <label for="in-vu">VLR_UNIT (R$)</label>
+            <input id="in-vu" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 708,44">
+          </div>
+          <div>
+            <label for="in-k">k</label>
+            <input id="in-k" type="text" value="3" readonly title="Fixado no valor do experimento anterior">
+          </div>
+        </div>
+        <p class="dica">Aceita vírgula ou ponto como separador decimal. k fica travado em 3, que foi o valor defendido no relatório.</p>
+        <div class="botoes">
+          <button type="submit">Consultar</button>
+          <button type="button" id="btn-limpar" class="sec">Limpar</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <div id="resultado" aria-live="polite">
+      <p class="vazio">Preencha QTD e VLR_UNIT (ou escolha um item) e clique em Consultar.</p>
+    </div>
+  </div>
+</section>
+
+<section id="interpretacao">
+  <h2>3. Interpretação</h2>
+  <div id="interp-dinamica"><p class="vazio">A leitura da consulta aparece aqui depois que você consultar um item.</p></div>
+  <p>O KNN só olha para quantidade e preço unitário e devolve a classe dos itens mais parecidos no treino. Isso ajuda a levantar uma suspeita rápida sobre onde um item novo deve cair, mas não é uma curva ABC refeita. A classe de verdade depende do valor total do item comparado com o orçamento inteiro: se entrar um item caro, os cortes de 80% e 95% mudam e itens que eram A podem virar B. A previsão também não sabe nada sobre criticidade. Um extintor ou um ensaio de isolamento pode ser barato e ainda assim não poder faltar na obra. Por isso a decisão sobre o orçamento continua sendo feita com o valor total, o peso de cada item na curva e o julgamento técnico de quem conhece o serviço.</p>
+  <p>A correlação entre QTD e VLR_UNIT mostra só que os dois andam em sentidos levemente opostos nesta base (itens comprados em hora ou litro têm preço unitário baixo). Ela não diz que uma coisa causa a outra.</p>
+</section>
+
+<section id="verificacao">
+  <h2>4. Verificação</h2>
+  <h3>Cálculo em JavaScript × scikit-learn</h3>
+  <p class="nota">Os 6 itens de teste foram classificados pelo código desta página e pelo script <code>conferencia_knn.py</code> (scikit-learn 1.9, mesmo pipeline). As duas colunas precisam ser iguais.</p>
+  <table class="conf" id="conf-python">
+    <thead><tr><th>Linha xlsx</th><th>Classe real</th><th>Previsto (JS)</th><th>Previsto (Python)</th><th>Igual?</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="conf-resumo"></p>
+  <h3>Matriz de confusão no teste (linhas = real, colunas = previsto)</h3>
+  <table class="conf matriz" id="matriz"></table>
+  <h3>Testes rápidos de entrada</h3>
+  <div class="botoes">
+    <button type="button" class="sec" id="t-valido">Caso válido: linha 6 (QTD 4; R$ 708,44)</button>
+    <button type="button" class="sec" id="t-invalido">Caso inválido: QTD vazia e VLR_UNIT = "abc"</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Arquivos: <code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>data.js</code> (cópia dos dados), <code>BASE_COMUM_SAD.xlsx</code> (original), <code>base_sgf_copia.csv</code>, <code>conferencia_knn.py</code>. Funciona sem internet.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

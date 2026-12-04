@@ -1,0 +1,81 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #1f2328;
+  background: #f4f5f7;
+}
+header, main, footer { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 24px; padding-bottom: 8px; }
+.disciplina { margin: 0; color: #59636e; font-size: 13px; }
+h1 { margin: 4px 0 14px; font-size: 24px; }
+h2 { font-size: 19px; margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+code { background: #eceef1; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+
+.ident { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 0;
+  background: #fff; border: 1px solid #d8dce1; border-radius: 8px; padding: 14px 16px; }
+.ident div { display: flex; gap: 8px; }
+.ident dt { font-weight: 600; min-width: 190px; color: #444c56; }
+.ident dd { margin: 0; }
+.ident div:last-child { grid-column: 1 / -1; }
+
+section { background: #fff; border: 1px solid #d8dce1; border-radius: 8px; padding: 18px 20px; margin: 16px 0; }
+.nota { color: #444c56; font-size: 14px; margin-top: 0; }
+.aviso { background: #fff8e1; border-left: 4px solid #d4a017; padding: 8px 12px; font-size: 14px; }
+.vazio { color: #6e7781; font-style: italic; }
+.dica { color: #59636e; font-size: 13px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { border: 1px solid #d8dce1; border-radius: 6px; padding: 12px 14px; }
+.card h3 { margin: 0; font-size: 14px; color: #444c56; }
+.card .var { margin: 2px 0 4px; font-size: 13px; color: #59636e; }
+.card .valor { font-size: 26px; font-weight: 700; margin: 0; }
+.card .sub { margin: 4px 0 0; font-size: 13px; }
+
+details { margin: 14px 0; }
+summary { cursor: pointer; color: #0b5cad; }
+.tabela-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { border: 1px solid #d8dce1; padding: 4px 7px; text-align: left; vertical-align: top; }
+th { background: #f0f2f4; }
+td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.desc { max-width: 380px; }
+table.conf { width: auto; min-width: 60%; }
+table.matriz td { text-align: center; min-width: 50px; }
+.ok { color: #1a7f37; font-weight: 600; }
+.erro { color: #c62828; font-weight: 600; }
+
+.cls { display: inline-block; min-width: 22px; text-align: center; font-weight: 700; border-radius: 4px; padding: 0 5px; color: #fff; }
+.cls-A { background: #c62828; }
+.cls-B { background: #d48806; }
+.cls-C { background: #2e7d32; }
+.cls.grande { font-size: 20px; padding: 2px 10px; }
+
+.consulta { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 18px; align-items: start; }
+@media (max-width: 760px) { .consulta { grid-template-columns: 1fr; } }
+fieldset { border: 1px solid #d8dce1; border-radius: 6px; padding: 10px 14px 14px; margin: 0; }
+legend { font-weight: 600; padding: 0 4px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 3px; }
+select, input { width: 100%; padding: 7px 8px; font-size: 15px; border: 1px solid #b7bec6; border-radius: 4px; background: #fff; }
+input[readonly] { background: #eef0f2; color: #444c56; }
+input.invalido { border: 2px solid #c62828; background: #fff4f4; }
+.campos { display: grid; grid-template-columns: 1fr 1fr 60px; gap: 8px; }
+.botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+button { font-size: 14px; padding: 8px 14px; border-radius: 4px; border: 1px solid #0b5cad; background: #0b5cad; color: #fff; cursor: pointer; }
+button.sec { background: #fff; color: #0b5cad; }
+button:hover { filter: brightness(0.93); }
+
+.caixa-ok { border: 1px solid #b6d7be; background: #f6fbf7; border-radius: 6px; padding: 10px 14px; }
+.caixa-erro { border: 2px solid #c62828; background: #fff4f4; border-radius: 6px; padding: 10px 14px; }
+.caixa-erro h3 { margin-top: 0; color: #c62828; }
+.rotulo { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #1a7f37; font-weight: 600; }
+.res { margin: 0; display: grid; gap: 4px; }
+.res div { display: flex; gap: 10px; }
+.res dt { font-weight: 600; min-width: 130px; }
+.res dd { margin: 0; }
+.avisos { background: #fff8e1; padding: 8px 8px 8px 28px; border-radius: 4px; font-size: 13px; }
+
+footer { color: #59636e; font-size: 13px; padding-bottom: 30px; }
